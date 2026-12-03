@@ -1,5 +1,5 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import { plan, canReplace } from "../data";
+import { actions, days, plan, canReplace } from "../data";
 import { useTrainingActuals } from "./useTrainingActuals";
 const KEY = "lianjiu.training.v1";
 export function localDate(date = new Date()) {
@@ -162,6 +162,12 @@ export function useTraining() {
     reload() { load(); actuals.reload(); },
     actuals,
     saveActual,
+    exportToday() {
+      ensureDate();
+      return actuals.exportToday({
+        days, plan, actions, recoveryDone: records.value[5]?.recovery === true,
+      });
+    },
     date,
     day,
     items,

@@ -1,10 +1,37 @@
 <script setup>
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { days } from "../data";
 import DayPicker from "./DayPicker.vue";
 import ExerciseCard from "./ExerciseCard.vue";
 import TrainingActual from "./TrainingActual.vue";
 const props = defineProps({ training: Object });
+const copyStatus = ref("");
+const manualText = ref("");
+const manualField = ref(null);
+watch(() => props.training.date.value, () => {
+  copyStatus.value = "";
+  manualText.value = "";
+}, { flush: "sync" });
+async function copyToday() {
+  const text = props.training.exportToday();
+  manualText.value = "";
+  if (!text) {
+    copyStatus.value = props.training.actuals.unavailable.value
+      ? "暂时无法读取训练实录。"
+      : "今天还没有已保存的训练记录。";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    copyStatus.value = "已复制，可以粘贴到 AI 工具。";
+  } catch {
+    copyStatus.value = "浏览器未能自动复制，请手动复制下方文字。";
+    manualText.value = text;
+    await nextTick();
+    manualField.value?.focus();
+    manualField.value?.select();
+  }
+}
 const currentDay = computed(() =>
   days.find((d) => d.id === props.training.day.value),
 );
@@ -34,7 +61,13 @@ const sections = computed(() =>
       :model-value="training.day.value"
       @update:model-value="training.selectDay"
     />
-    <div class="hero">
+    <div class="hero training-hero">
+      <button type="button" class="copy-today" @click="copyToday">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+        </svg>
+        复制今日训练
+      </button>
       <div class="hero-copy">
         <span class="hero-label"
           ><i></i> DAY 0{{ currentDay.id }} / {{ currentDay.en }}</span
@@ -67,6 +100,8 @@ const sections = computed(() =>
         ><span>GET<br />STRONGER.</span>
       </div>
     </div>
+    <p role="status" class="copy-status">{{ copyStatus }}</p>
+    <textarea v-if="manualText" ref="manualField" class="copy-text" aria-label="今日训练记录文本" :value="manualText" readonly rows="7"></textarea>
     <template v-if="currentDay.id !== 5"
       ><div class="progress-panel" aria-live="polite">
         <div>
@@ -155,3 +190,44 @@ const sections = computed(() =>
     </div>
   </section>
 </template>
+
+<style scoped>
+.copy-today {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  padding: .35rem .7rem;
+  border: 1px solid #a3bf77;
+  border-radius: .55rem;
+  background: #25341d;
+  color: #eaf7d3;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.copy-today:hover { background: #3a4b27; }
+.copy-today:focus-visible { outline: 2px solid #d6fa83; outline-offset: 3px; }
+.copy-status { margin: .5rem .2rem; color: inherit; font-size: .85rem; }
+.copy-status:empty { margin: 0; }
+.copy-text {
+  width: 100%;
+  resize: vertical;
+  padding: .6rem;
+  border: 1px solid #83966b;
+  border-radius: .5rem;
+  background: #20271c;
+  color: #f0f5e9;
+  font: inherit;
+}
+@media (max-width: 520px) {
+  .training-hero .hero-copy { padding-block-start: 60px; }
+  .copy-today { inset-block-start: 10px; inset-inline-end: 10px; }
+}
+</style>

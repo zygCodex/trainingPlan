@@ -32,3 +32,32 @@ export function previousActuals(records, date, day) {
   for (const rows of Object.values(result)) rows.sort((a, b) => b.date.localeCompare(a.date));
   return result;
 }
+
+// Export actual entries for one local date, not plan prescriptions or draft input.
+export function formatTodayTraining(records, date, { days, plan, actions, recoveryDone = false }) {
+  const grouped = new Map();
+  const slots = new Map(plan.map((item, order) => [item.day + "/" + item.id, { item, order }]));
+  for (const [key, value] of Object.entries(records)) {
+    const [savedDate, day, itemId, actionId, extra] = key.split("/");
+    if (savedDate !== date || extra !== undefined || !isActualRecord(value)) continue;
+    const slot = slots.get(day + "/" + itemId);
+    const name = actions[actionId]?.name;
+    if (!slot || !name) continue;
+    const entries = grouped.get(day) ?? [];
+    entries.push({ ...slot, name, value });
+    grouped.set(day, entries);
+  }
+  const sections = [];
+  for (const { id, name } of days) {
+    const entries = grouped.get(String(id));
+    if (entries?.length) {
+      entries.sort((a, b) => a.order - b.order);
+      sections.push([name, ...entries.map(({ item, name, value }) =>
+        `- ${name}${item.stage === "热身" ? "（热身）" : ""}：${formatActual(value)}`
+      )].join("\n"));
+    } else if (id === 5 && recoveryDone) {
+      sections.push(name + "\n- 已完成");
+    }
+  }
+  return sections.length ? [date + " 今日训练记录", ...sections].join("\n\n") : "";
+}

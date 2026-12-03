@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { actualKey, formatActual, isActualRecord, isSessionDate, previousActuals } from "../src/utils/trainingActuals.js";
+import { actualKey, formatActual, formatTodayTraining, isActualRecord, isSessionDate, previousActuals } from "../src/utils/trainingActuals.js";
 
 const chest = { weight: 7.5, sets: 3, amount: 12, unit: "reps" };
 const shoulders = { weight: 0, sets: 4, amount: 20, unit: "seconds" };
@@ -27,3 +27,15 @@ for (const change of [{ weight: -1 }, { weight: "7.5" }, { sets: 0 }, { amount: 
 assert.ok(isSessionDate("2024-02-29"));
 assert.ok(!isSessionDate("2026-02-30"));
 console.log("Training actuals passed: dates, training-day and variant isolation, newest-first history and value validation.");
+
+const context = {
+  days: [{ id: 1, name: "胸部" }, { id: 4, name: "肩与手臂" }, { id: 5, name: "主动恢复" }],
+  plan: [{ day: 1, id: "slot", stage: "热身" }, { day: 4, id: "slot", stage: "正式训练" }],
+  actions: { original: { name: "原动作" }, variant: { name: "替代动作" } },
+};
+assert.equal(formatTodayTraining(history, "2026-12-02", context),
+  "2026-12-02 今日训练记录\n\n胸部\n- 原动作（热身）：7.5 kg · 3 组 × 12 次\n- 替代动作（热身）：0 kg · 4 组 × 20 秒\n\n肩与手臂\n- 原动作：0 kg · 4 组 × 20 秒");
+assert.equal(formatTodayTraining(history, "2026-12-04", context), "");
+assert.equal(formatTodayTraining({}, "2026-12-04", { ...context, recoveryDone: true }),
+  "2026-12-04 今日训练记录\n\n主动恢复\n- 已完成");
+console.log("Training copy passed: selected date only, all logged training days, logged variants and recovery.");
