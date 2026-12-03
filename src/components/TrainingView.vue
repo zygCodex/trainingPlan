@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { days } from "../data";
 import DayPicker from "./DayPicker.vue";
 import ExerciseCard from "./ExerciseCard.vue";
+import TrainingActual from "./TrainingActual.vue";
 const props = defineProps({ training: Object });
 const currentDay = computed(() =>
   days.find((d) => d.id === props.training.day.value),
@@ -93,7 +94,7 @@ const sections = computed(() =>
             }"
           ></i>
         </div>
-        <p>完成一个动作的全部组数后，点右侧打勾。</p>
+        <p>在动作下方保存实录，完成后可另外点右侧打勾。</p>
       </div>
       <div v-for="s in sections" :key="s.stage" class="training-section">
         <div class="section-heading">
@@ -114,7 +115,18 @@ const sections = computed(() =>
             :replacement="training.record.value.replacements[item.id]"
             @toggle="training.toggle(item.id)"
             @replace="training.replace(item, $event)"
-          />
+          >
+            <template #actual="{ action }">
+              <TrainingActual
+                :key="action.id"
+                :action-name="action.name"
+                :default-unit="/秒/.test(item.dose) ? 'seconds' : 'reps'"
+                :current="training.actuals.today(item.id, action.id)"
+                :history="training.actuals.history.value[item.id + '/' + action.id]"
+                :save="(value) => training.saveActual(item, action.id, value)"
+              />
+            </template>
+          </ExerciseCard>
         </div>
       </div>
     </template>

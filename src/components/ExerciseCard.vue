@@ -48,6 +48,7 @@ const needsDose = computed(() => !usesOriginalDose(props.item.actionId, action.v
         <span>{{ done ? "✓" : "" }}</span>
       </button>
     </div>
+    <slot name="actual" :action="action" />
     <ActionDetail
       v-if="open"
       :id="`detail-${item.id}`"

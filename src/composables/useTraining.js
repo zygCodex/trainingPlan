@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { plan, canReplace } from "../data";
+import { useTrainingActuals } from "./useTrainingActuals";
 const KEY = "lianjiu.training.v1";
 export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -10,6 +11,7 @@ export function useTraining() {
     records = ref({}),
     storageWarning = ref("");
   const celebration = ref(false);
+  const actuals = useTrainingActuals(date, day);
   let allRecords = {};
   function load() {
     storageWarning.value = "";
@@ -143,6 +145,11 @@ export function useTraining() {
   const onVisible = () => {
     if (!document.hidden) ensureDate();
   };
+  function saveActual(item, actionId, value) {
+    if (!ensureDate() || !items.value.some((p) => p.id === item.id)) return false;
+    if ((record.value.replacements[item.id] || item.actionId) !== actionId) return false;
+    return actuals.save(item.id, actionId, value);
+  }
   onMounted(() => {
     timer = setInterval(ensureDate, 30000);
     document.addEventListener("visibilitychange", onVisible);
@@ -152,7 +159,9 @@ export function useTraining() {
     document.removeEventListener("visibilitychange", onVisible);
   });
   return {
-    reload: load,
+    reload() { load(); actuals.reload(); },
+    actuals,
+    saveActual,
     date,
     day,
     items,
