@@ -1486,3 +1486,64 @@ main {
   .todo-add > div { gap: 8px; }
   .todo-add .primary { padding: 12px 16px; }
 }
+
+/* Interactive anatomy, shared by the library and action details. */
+.muscle-viewer { margin: 24px 0; border: 1px solid #3a4235; border-radius: 16px; background: #171c16; overflow: hidden; }
+.muscle-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 24px; border-bottom:1px solid var(--border); }
+.muscle-heading .eyebrow { margin:0 0 6px; font-size:10px; letter-spacing:2px; color:var(--lime); }
+.muscle-heading h3 { margin:0; font-size:21px; font-weight:600; }
+.muscle-model-tag { border:1px solid #465438; border-radius:20px; padding:4px 10px; font-size:10px; color:var(--lime); white-space:nowrap; }
+.muscle-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+.muscle-stage { position:relative; min-width:0; padding:16px; background:radial-gradient(ellipse at 50% 40%, #32392c 0%, #191f18 60%, #141912 100%); }
+.muscle-stage-label { display:flex; justify-content:space-between; color:#8a9680; font-size:9px; letter-spacing:1.5px; }
+.muscle-canvas { height:440px; width:100%; }
+.muscle-canvas canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+.muscle-canvas canvas:active { cursor:grabbing; }
+.muscle-loading,.muscle-error { position:absolute; top:40%; left:20px; right:20px; text-align:center; color:var(--muted); font-size:13px; }
+.muscle-error { background:#171c16ed; padding:15px; border-radius:8px; }
+.muscle-drag-hint { text-align:center; font-size:10px; color:#a2ae97; margin:0 0 12px; }
+.muscle-controls { display:flex; justify-content:center; gap:5px; }
+.muscle-controls button { background:#282f23; border:1px solid #414a37; border-radius:6px; min-width:34px; min-height:36px; padding:5px 8px; font-size:12px; }
+.muscle-controls button:disabled { opacity:.4; }
+.muscle-info { padding:24px; min-width:0; border-left:1px solid var(--border); }
+.muscle-legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:10px; color:#a9b19f; padding-bottom:20px; }
+.muscle-legend span { display:flex; align-items:center; gap:5px; }
+.muscle-legend i { width:7px; height:7px; border-radius:50%; background:#8b8279; }
+.muscle-legend .muscle-primary { background:#f04b4f; }
+.muscle-legend .muscle-secondary { background:#e3a15f; }
+.muscle-targets { margin-bottom:20px; }
+.muscle-info h4 { margin:0 0 10px; font-size:13px; font-weight:600; }
+.muscle-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.muscle-chips button { border:1px solid #69403a; background:#3e2623; color:#ff9b96; padding:5px 10px; font-size:12px; border-radius:6px; text-align:left; }
+.muscle-chips button.muscle-secondary { border-color:#62513a; background:#342e23; color:#eac28b; }
+.muscle-chips button[aria-pressed=true] { outline:1px solid var(--lime); outline-offset:2px; }
+.muscle-annotation { border-left:2px solid #d3a66e; padding-left:10px; font-size:12px; color:#dbc39f; }
+.muscle-atlas-intro p { font-size:13px; }
+.muscle-select { display:block; font-size:12px; color:#bdc7b2; margin:20px 0 16px; }
+.muscle-select select { display:block; width:100%; margin-top:7px; padding:10px; border:1px solid #45513b; border-radius:7px; color:#e1e9d7; background:#21281c; font:inherit; }
+.muscle-selection { border-left:2px solid var(--lime); padding:4px 0 4px 12px; margin-bottom:20px; }
+.muscle-selection p { font-size:12px; margin:6px 0; }
+.muscle-selection .text-button { font-size:11px; }
+.muscle-bones { display:flex; align-items:center; gap:7px; font-size:12px; color:#b4beaa; }
+.muscle-bones input { accent-color:var(--lime); }
+.muscle-disclaimer { font-size:10px; line-height:1.8; color:#8c9881; margin:18px 0 0; }
+.muscle-atlas .muscle-canvas { height:540px; }
+.category-tabs { flex-wrap:wrap; }
+@media(max-width:700px) {
+  .muscle-layout { grid-template-columns:1fr; }
+  .muscle-info { border-left:0; border-top:1px solid var(--border); padding:20px; }
+  .muscle-heading { padding:18px; }
+  .muscle-heading h3 { font-size:18px; }
+  .muscle-canvas,.muscle-atlas .muscle-canvas { height:420px; }
+  .muscle-stage { padding:14px; }
+  .muscle-controls button { min-height:40px; min-width:38px; }
+  .muscle-viewer { margin:18px 0; }
+}
+/* Expanded cards need room for the model; the viewer also adapts inside alternatives. */
+.library-card[open] { grid-column:1 / -1; }
+.muscle-viewer { container-type:inline-size; }
+@container (max-width:650px) {
+  .muscle-layout { grid-template-columns:1fr; }
+  .muscle-info { border-left:0; border-top:1px solid var(--border); }
+  .muscle-canvas { height:420px; }
+}

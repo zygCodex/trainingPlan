@@ -2,11 +2,17 @@
 import { ref, computed } from "vue";
 import { plan, warmups, exercises, actionModules, trainingForAction } from "../data";
 import DayPicker from "./DayPicker.vue";
+import MuscleViewer from "./MuscleViewer.vue";
 import ExerciseCard from "./ExerciseCard.vue";
 import ActionDetail from "./ActionDetail.vue";
 import ActionIllustration from "./ActionIllustration.vue";
 import { useMastery, masteryLabel } from "../composables/useMastery";
 const { scores } = useMastery();
+const openActions = ref(new Set());
+function toggleAction(id, event) {
+  if (event.target.open) openActions.value.add(id);
+  else openActions.value.delete(id);
+}
 const category = ref("plan"),
   libraryDay = ref(1),
   query = ref(""),
@@ -15,6 +21,7 @@ const categories = [
   { id: "plan", name: "完整计划" },
   { id: "warmups", name: "热身动作库" },
   { id: "exercises", name: "正式动作库" },
+  { id: "muscles", name: "全身肌肉 3D" },
 ];
 const filtered = computed(() =>
   (category.value === "warmups" ? warmups : exercises).filter((a) =>
@@ -65,6 +72,7 @@ const filtered = computed(() =>
         <p class="muted">原文未提供具体动作、组次或时长。</p>
       </div></template
     >
+    <MuscleViewer v-else-if="category === 'muscles'" />
     <template v-else>
       <div class="module-filters" role="group" aria-label="按所属模块筛选">
         <button
@@ -86,7 +94,7 @@ const filtered = computed(() =>
       >
       <p class="library-hint">展开动作可查看 1～2 个替代选项、器械与做法，并为掌握程度打分。补充建议已单独标明；到「今日训练」可直接替换。</p>
       <div class="library-grid">
-        <details v-for="a in filtered" :key="a.id" class="library-card">
+        <details v-for="a in filtered" :key="a.id" class="library-card" @toggle="toggleAction(a.id, $event)">
           <summary>
             <ActionIllustration v-if="a.illustration" :illustration="a.illustration" compact />
             <div class="library-card-title">
@@ -108,7 +116,7 @@ const filtered = computed(() =>
             </div>
             <span class="chevron">⌄</span>
           </summary>
-          <ActionDetail :action="a" />
+          <ActionDetail v-if="openActions.has(a.id)" :action="a" />
         </details>
       </div>
       <div v-if="!filtered.length" class="empty">

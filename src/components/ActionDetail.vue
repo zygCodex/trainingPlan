@@ -4,6 +4,7 @@ import { useMastery, masteryLabel } from "../composables/useMastery";
 const { scores, storageWarning, setScore } = useMastery();
 const ratingId = useId();
 import ActionNotes from "./ActionNotes.vue";
+import MuscleViewer from "./MuscleViewer.vue";
 import ActionPrescription from "./ActionPrescription.vue";
 import { actions, canReplace, usesOriginalDose } from "../data";
 const props = defineProps({ action: Object, item: Object, editable: Boolean });
@@ -36,6 +37,7 @@ const needsDose = computed(() => props.item && !usesOriginalDose(original.value.
         <div v-if="action.days"><dt>适用训练日</dt><dd>{{ action.days }}</dd></div>
       </dl>
     </div>
+    <MuscleViewer :action="action" />
     <ActionPrescription :action="action" :item="item" />
     <div v-if="editable && action.id !== original.id" class="replacement-info">
       当前替换自：{{ original.name }}
@@ -71,6 +73,7 @@ const needsDose = computed(() => props.item && !usesOriginalDose(original.value.
           <details class="alternative-guide">
             <summary>查看做法与目标部位</summary>
             <p class="small muted">{{ actions[id].muscles }}</p>
+            <MuscleViewer :action="actions[id]" />
             <ol class="cues"><li v-for="(cue, index) in (actions[id].supplementalInstructions || actions[id].instructions).split('；').filter(Boolean)" :key="index">{{ cue }}</li></ol>
           </details>
           <p v-if="id === 'E014'" class="muted small">支撑时长与计量方式待核实，暂不直接替换。</p>
