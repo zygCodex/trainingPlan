@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { actions, days, plan, canReplace } from "../data";
+import { coreSlots, getCoreSlot } from "../data/coreExtras";
 import { useTrainingActuals } from "./useTrainingActuals";
 const KEY = "lianjiu.training.v1";
 export function localDate(date = new Date()) {
@@ -145,6 +146,12 @@ export function useTraining() {
   const onVisible = () => {
     if (!document.hidden) ensureDate();
   };
+  const coreItems = computed(() => coreSlots.filter((item) => item.day === day.value));
+  function saveCoreActual(itemId, value) {
+    if (!ensureDate()) return false;
+    const slot = getCoreSlot(day.value, itemId);
+    return slot ? actuals.save(slot.id, slot.actionId, value) : false;
+  }
   function saveActual(item, actionId, value) {
     if (!ensureDate() || !items.value.some((p) => p.id === item.id)) return false;
     if ((record.value.replacements[item.id] || item.actionId) !== actionId) return false;
@@ -162,10 +169,12 @@ export function useTraining() {
     reload() { load(); actuals.reload(); },
     actuals,
     saveActual,
+    coreItems,
+    saveCoreActual,
     exportToday() {
       ensureDate();
       return actuals.exportToday({
-        days, plan, actions, recoveryDone: records.value[5]?.recovery === true,
+        days, plan: [...plan, ...coreSlots], actions, recoveryDone: records.value[5]?.recovery === true,
       });
     },
     date,

@@ -1,6 +1,7 @@
 import { ACTUALS_KEY, isActualRecord, isSessionDate } from "./trainingActuals";
 import { TODOS_KEY, validateTodos } from "./todos";
 import { actions, plan, canReplace } from "../data";
+import { getCoreSlot } from "../data/coreExtras";
 import { NOTES_KEY, MAX_NOTE_LENGTH } from "../composables/useActionNotes";
 
 export const TRAINING_KEY = "lianjiu.training.v1";
@@ -56,9 +57,13 @@ export function validateData(data) {
     result.actuals = {};
     for (const [key, value] of Object.entries(data.actuals)) {
       const [date, day, itemId, target, extra] = key.split("/");
-      requireValue(extra === undefined && isSessionDate(date) && /^[1-4]$/.test(day));
+      requireValue(extra === undefined && isSessionDate(date) && /^[1-5]$/.test(day));
       const item = plan.find((entry) => entry.day === Number(day) && entry.id === itemId);
-      requireValue(item && (item.actionId === target || canReplace(item.actionId, target)) && isActualRecord(value));
+      const core = getCoreSlot(Number(day), itemId);
+      const knownAction = core
+        ? core.actionId === target
+        : item && (item.actionId === target || canReplace(item.actionId, target));
+      requireValue(knownAction && isActualRecord(value));
       const { weight, sets, amount, unit } = value;
       result.actuals[key] = { weight, sets, amount, unit };
     }

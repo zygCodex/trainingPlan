@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from "vue";
 import { days } from "../data";
+import { CORE_STAGE } from "../data/coreExtras";
 import DayPicker from "./DayPicker.vue";
 import ExerciseCard from "./ExerciseCard.vue";
 import TrainingActual from "./TrainingActual.vue";
@@ -184,6 +185,24 @@ const sections = computed(() =>
         }}
       </button>
     </section>
+    <section class="training-section" aria-labelledby="core-heading">
+      <div class="section-heading">
+        <h3 id="core-heading"><span aria-hidden="true">↗</span>{{ CORE_STAGE }} <small>CORE</small></h3>
+        <span>选做</span>
+      </div>
+      <p class="muted core-help">练了哪项就记哪项，不影响主训练进度。保存后会一起复制。</p>
+      <div class="exercise-list">
+        <article v-for="item in training.coreItems.value" :key="training.date.value + '/' + currentDay.id + '/' + item.id" class="exercise-card">
+          <h4 class="core-name">{{ item.name }}</h4>
+          <TrainingActual
+            :action-name="item.name"
+            :current="training.actuals.today(item.id, item.actionId)"
+            :history="training.actuals.history.value[item.id + '/' + item.actionId]"
+            :save="(value) => training.saveCoreActual(item.id, value)"
+          />
+        </article>
+      </div>
+    </section>
     <div class="end-note">
       <span>✦</span>
       <p>不用每次都突破自己，<br />愿意开始，就已经很好。</p>
@@ -192,6 +211,8 @@ const sections = computed(() =>
 </template>
 
 <style scoped>
+.core-help { margin: 0 0 .75rem; font-size: .85rem; }
+.core-name { margin: 0; padding: .7rem .9rem; font-size: 1rem; }
 .copy-today {
   position: absolute;
   z-index: 2;

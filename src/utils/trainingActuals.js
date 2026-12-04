@@ -1,3 +1,5 @@
+import { CORE_STAGE } from "../data/coreExtras.js";
+
 export const ACTUALS_KEY = "lianjiu.actuals.v1";
 
 export function isSessionDate(value) {
@@ -41,7 +43,9 @@ export function formatTodayTraining(records, date, { days, plan, actions, recove
     const [savedDate, day, itemId, actionId, extra] = key.split("/");
     if (savedDate !== date || extra !== undefined || !isActualRecord(value)) continue;
     const slot = slots.get(day + "/" + itemId);
-    const name = actions[actionId]?.name;
+    const name = slot?.item.stage === CORE_STAGE
+      ? (slot.item.actionId === actionId ? slot.item.name : null)
+      : actions[actionId]?.name;
     if (!slot || !name) continue;
     const entries = grouped.get(day) ?? [];
     entries.push({ ...slot, name, value });
@@ -49,15 +53,20 @@ export function formatTodayTraining(records, date, { days, plan, actions, recove
   }
   const sections = [];
   for (const { id, name } of days) {
-    const entries = grouped.get(String(id));
-    if (entries?.length) {
-      entries.sort((a, b) => a.order - b.order);
-      sections.push([name, ...entries.map(({ item, name, value }) =>
-        `- ${name}${item.stage === "热身" ? "（热身）" : ""}：${formatActual(value)}`
-      )].join("\n"));
-    } else if (id === 5 && recoveryDone) {
-      sections.push(name + "\n- 已完成");
+    const entries = grouped.get(String(id)) ?? [];
+    if (!entries.length && !(id === 5 && recoveryDone)) continue;
+    entries.sort((a, b) => a.order - b.order);
+    const lines = [name];
+    if (id === 5 && recoveryDone) lines.push("- 已完成");
+    let coreHeading = false;
+    for (const { item, name, value } of entries) {
+      if (item.stage === CORE_STAGE && !coreHeading) {
+        lines.push("", CORE_STAGE);
+        coreHeading = true;
+      }
+      lines.push(`- ${name}${item.stage === "热身" ? "（热身）" : ""}：${formatActual(value)}`);
     }
+    sections.push(lines.join("\n"));
   }
   return sections.length ? [date + " 今日训练记录", ...sections].join("\n\n") : "";
 }

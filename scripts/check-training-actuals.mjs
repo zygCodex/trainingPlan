@@ -39,3 +39,23 @@ assert.equal(formatTodayTraining(history, "2026-12-04", context), "");
 assert.equal(formatTodayTraining({}, "2026-12-04", { ...context, recoveryDone: true }),
   "2026-12-04 今日训练记录\n\n主动恢复\n- 已完成");
 console.log("Training copy passed: selected date only, all logged training days, logged variants and recovery.");
+
+const { CORE_STAGE, coreSlots, getCoreSlot } = await import("../src/data/coreExtras.js");
+assert.equal(coreSlots.length, 15);
+for (const id of [1, 2, 3, 4, 5]) assert.equal(coreSlots.filter((entry) => entry.day === id).length, 3);
+assert.equal(getCoreSlot(5, "invalid"), undefined);
+const crunch = getCoreSlot(1, "core-cable-crunch");
+const reverse = getCoreSlot(5, "core-reverse-hyperextension");
+const fullContext = { ...context, plan: [...context.plan, ...coreSlots], recoveryDone: true };
+const coreRows = {
+  [actualKey("2026-12-02", 1, "slot", "original")]: chest,
+  [actualKey("2026-12-02", 1, crunch.id, crunch.actionId)]: { weight: 35, sets: 4, amount: 20, unit: "reps" },
+  [actualKey("2026-12-02", 5, reverse.id, reverse.actionId)]: shoulders,
+  [actualKey("2026-12-02", 5, reverse.id, "original")]: chest,
+};
+assert.equal(formatTodayTraining(coreRows, "2026-12-02", fullContext), [
+  "2026-12-02 今日训练记录", "", "胸部", "- 原动作（热身）：7.5 kg · 3 组 × 12 次", "",
+  CORE_STAGE, "- 龙门架卷腹：35 kg · 4 组 × 20 次", "", "主动恢复", "- 已完成", "",
+  CORE_STAGE, "- 反向山羊挺身：0 kg · 4 组 × 20 秒",
+].join("\n"));
+console.log("Core extras passed: five separate training days, today's export and recovery coexist.");
