@@ -1,5 +1,5 @@
 import { computed, ref } from "vue";
-import { ACTUALS_KEY, actualKey, isActualRecord, previousActuals, formatTodayTraining } from "../utils/trainingActuals";
+import { ACTUALS_KEY, actualKey, isActualRecord, previousActuals, formatTodayTraining, formatPreviousTraining } from "../utils/trainingActuals";
 
 export function useTrainingActuals(date, day) {
   const entries = ref({});
@@ -39,5 +39,7 @@ export function useTrainingActuals(date, day) {
     }
   }
   const exportToday = (context) => formatTodayTraining(entries.value, date.value, context);
-  return { unavailable, reload, history, today, save, exportToday };
+  const exportPrevious = (sessions, context) =>
+    formatPreviousTraining(entries.value, date.value, day.value, sessions, context);
+  return { exportPrevious, unavailable, reload, history, today, save, exportToday };
 }

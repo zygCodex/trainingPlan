@@ -9,22 +9,22 @@ const props = defineProps({ training: Object });
 const copyStatus = ref("");
 const manualText = ref("");
 const manualField = ref(null);
-watch(() => props.training.date.value, () => {
+watch([props.training.date, props.training.day], () => {
   copyStatus.value = "";
   manualText.value = "";
 }, { flush: "sync" });
-async function copyToday() {
-  const text = props.training.exportToday();
+async function copyTraining(previous) {
+  const text = previous ? props.training.exportPrevious() : props.training.exportToday();
   manualText.value = "";
   if (!text) {
     copyStatus.value = props.training.actuals.unavailable.value
       ? "暂时无法读取训练实录。"
-      : "今天还没有已保存的训练记录。";
+      : previous ? "该训练日还没有往期实录。" : "今天还没有已保存的训练记录。";
     return;
   }
   try {
     await navigator.clipboard.writeText(text);
-    copyStatus.value = "已复制，可以粘贴到 AI 工具。";
+    copyStatus.value = `已复制 ${text.split("\n")[0]}。`;
   } catch {
     copyStatus.value = "浏览器未能自动复制，请手动复制下方文字。";
     manualText.value = text;
@@ -63,7 +63,7 @@ const sections = computed(() =>
       @update:model-value="training.selectDay"
     />
     <div class="hero training-hero">
-      <button type="button" class="copy-today" @click="copyToday">
+      <button type="button" class="copy-today" @click="copyTraining(false)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
         </svg>
@@ -101,8 +101,11 @@ const sections = computed(() =>
         ><span>GET<br />STRONGER.</span>
       </div>
     </div>
+    <button type="button" class="copy-previous" @click="copyTraining(true)">
+      复制上次训练 · {{ currentDay.name }}
+    </button>
     <p role="status" class="copy-status">{{ copyStatus }}</p>
-    <textarea v-if="manualText" ref="manualField" class="copy-text" aria-label="今日训练记录文本" :value="manualText" readonly rows="7"></textarea>
+    <textarea v-if="manualText" ref="manualField" class="copy-text" aria-label="训练记录文本" :value="manualText" readonly rows="7"></textarea>
     <template v-if="currentDay.id !== 5"
       ><div class="progress-panel" aria-live="polite">
         <div>
@@ -218,6 +221,9 @@ const sections = computed(() =>
   z-index: 2;
   inset-block-start: 16px;
   inset-inline-end: 16px;
+}
+.copy-previous { margin-top: .65rem; }
+.copy-today, .copy-previous {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
@@ -233,7 +239,7 @@ const sections = computed(() =>
   white-space: nowrap;
   cursor: pointer;
 }
-.copy-today:hover { background: #3a4b27; }
+.copy-today:hover, .copy-previous:hover { background: #3a4b27; }
 .copy-today:focus-visible { outline: 2px solid #d6fa83; outline-offset: 3px; }
 .copy-status { margin: .5rem .2rem; color: inherit; font-size: .85rem; }
 .copy-status:empty { margin: 0; }

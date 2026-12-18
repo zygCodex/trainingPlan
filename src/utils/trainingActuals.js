@@ -36,7 +36,7 @@ export function previousActuals(records, date, day) {
 }
 
 // Export actual entries for one local date, not plan prescriptions or draft input.
-export function formatTodayTraining(records, date, { days, plan, actions, recoveryDone = false }) {
+export function formatTodayTraining(records, date, { days, plan, actions, recoveryDone = false, title = "今日训练记录" }) {
   const grouped = new Map();
   const slots = new Map(plan.map((item, order) => [item.day + "/" + item.id, { item, order }]));
   for (const [key, value] of Object.entries(records)) {
@@ -68,5 +68,31 @@ export function formatTodayTraining(records, date, { days, plan, actions, recove
     }
     sections.push(lines.join("\n"));
   }
-  return sections.length ? [date + " 今日训练记录", ...sections].join("\n\n") : "";
+  return sections.length ? [date + " " + title, ...sections].join("\n\n") : "";
+}
+
+export function formatPreviousTraining(records, today, day, sessions, context) {
+  const byDate = new Map();
+  for (const [key, value] of Object.entries(records)) {
+    const [date, savedDay] = key.split("/");
+    if (savedDay !== String(day) || date >= today || !isSessionDate(date)) continue;
+    if (!byDate.has(date)) byDate.set(date, {});
+    byDate.get(date)[key] = value;
+  }
+  if (day === 5) {
+    for (const [date, session] of Object.entries(sessions)) {
+      if (date < today && isSessionDate(date) && session?.records?.[5]?.recovery === true && !byDate.has(date)) {
+        byDate.set(date, {});
+      }
+    }
+  }
+  const days = context.days.filter(({ id }) => id === day);
+  for (const date of [...byDate.keys()].sort().reverse()) {
+    const text = formatTodayTraining(byDate.get(date), date, {
+      ...context, days, title: "训练记录",
+      recoveryDone: sessions[date]?.records?.[5]?.recovery === true,
+    });
+    if (text) return text;
+  }
+  return "";
 }

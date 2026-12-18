@@ -171,6 +171,9 @@ export function useTraining() {
     saveActual,
     coreItems,
     saveCoreActual,
+    exportPrevious() {
+      return actuals.exportPrevious(allRecords, { days, plan: [...plan, ...coreSlots], actions });
+    },
     exportToday() {
       ensureDate();
       return actuals.exportToday({

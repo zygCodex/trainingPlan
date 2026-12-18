@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { actualKey, formatActual, formatTodayTraining, isActualRecord, isSessionDate, previousActuals } from "../src/utils/trainingActuals.js";
+import { actualKey, formatPreviousTraining, formatActual, formatTodayTraining, isActualRecord, isSessionDate, previousActuals } from "../src/utils/trainingActuals.js";
 
 const chest = { weight: 7.5, sets: 3, amount: 12, unit: "reps" };
 const shoulders = { weight: 0, sets: 4, amount: 20, unit: "seconds" };
@@ -59,3 +59,11 @@ assert.equal(formatTodayTraining(coreRows, "2026-12-02", fullContext), [
   CORE_STAGE, "- 反向山羊挺身：0 kg · 4 组 × 20 秒",
 ].join("\n"));
 console.log("Core extras passed: five separate training days, today's export and recovery coexist.");
+
+const previous = formatPreviousTraining(history, "2026-12-03", 1, {}, context);
+assert.equal(previous, "2026-12-02 训练记录\n\n胸部\n- 原动作（热身）：7.5 kg · 3 组 × 12 次\n- 替代动作（热身）：0 kg · 4 组 × 20 秒");
+assert.equal(formatPreviousTraining(history, "2026-12-02", 4, {}, context), "");
+assert.match(formatPreviousTraining(coreRows, "2026-12-09", 1, {}, fullContext), /龙门架卷腹/);
+const sessions = { "2026-12-04": { records: { 5: { recovery: true } } } };
+assert.equal(formatPreviousTraining(coreRows, "2026-12-09", 5, sessions, fullContext),
+  "2026-12-04 训练记录\n\n主动恢复\n- 已完成");
